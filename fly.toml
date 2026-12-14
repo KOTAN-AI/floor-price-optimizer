@@ -1,0 +1,38 @@
+# Fly.io configuration for the KOTAN.ai demo.
+# Deploy:   fly deploy --ha=false
+# Password: fly secrets set KOTAN_DEMO_PASSWORD='…'   (run this yourself; never commit it)
+#
+# Exactly ONE machine: demo data lives on the machine's local disk and is regenerated at startup,
+# so a second machine would show different data. Keep --ha=false.
+
+app = "kotan-demo"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "7860"
+  YI_SEED_DEMO = "true"
+  YI_MAX_UPLOAD_MB = "10"
+
+[http_service]
+  internal_port = 7860
+  force_https = true
+  # Always on: demos load instantly. Change to "stop" + min_machines_running = 0 to pay only while
+  # in use (first visit after idle then takes a few seconds while the machine starts).
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "60s"
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
